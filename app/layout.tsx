@@ -44,8 +44,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: SITE_INFO.ogImage,
-        width: 756,
-        height: 1008,
+        width: 896,
+        height: 1200,
         alt: 'Freshly poured amber craft beer in a tulip glass from Yo Bro Brewery',
       },
     ],
