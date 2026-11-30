@@ -1,3 +1,38 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #12100e;
+    color: #f6f1e7;
+    overflow-x: clip;
+  }
+}
+
+@layer utilities {
+  .craft-panel {
+    background-color: #1b1815;
+    border: 1px solid #312b25;
+  }
+
+  .warm-spotlight {
+    background: radial-gradient(
+      ellipse 70% 60% at 50% 45%,
+      rgba(226, 160, 63, 0.14) 0%,
+      rgba(240, 76, 75, 0.06) 42%,
+      rgba(18, 16, 14, 0) 75%
+    );
+  }
+}
