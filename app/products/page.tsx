@@ -1,25 +1,47 @@
-const images = [
-  '/yb_first_beer.webp',
-  '/yb_kegs.webp',
-  'https://images.unsplash.com/photo-1600788886242-5c96aabe3757?q=80&w=2400&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1535958636474-b021ee887b13?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1441985969846-3e7c90531139?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1567696911980-2eed69a46042?q=80&w=2574&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1535958636474-b021ee887b13?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1535958636474-b021ee887b13?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1535958636474-b021ee887b13?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1436076863939-06870fe779c2?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1600788886242-5c96aabe3757?q=80&w=2400&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1441985969846-3e7c90531139?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1567696911980-2eed69a46042?q=80&w=2574&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1535958636474-b021ee887b13?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1436076863939-06870fe779c2?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1600788886242-5c96aabe3757?q=80&w=2400&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  'https://images.unsplash.com/photo-1441985969846-3e7c90531139?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-];
+import type { Metadata } from 'next';
+import { SITE_INFO } from '@/data/brewery';
+import { TapListExperience } from '@/components/products/TapListExperience';
 
-import { ParallaxScroll } from '@/components/ui/parallax-scroll';
+export const metadata: Metadata = {
+  title: 'Our Beers & Brewhouse',
+  description:
+    'Explore Yo Bro Brewery’s small-batch tap list — filter by On Tap, Small Batch, or In the Fermentor, inspect malt and hop specs, and browse real photos from our Fountain Hills brewhouse.',
+  openGraph: {
+    title: `Our Beers & Brewhouse | ${SITE_INFO.name}`,
+    description:
+      'Filterable small-batch tap list, recipe tasting notes, and real brewhouse photography from Yo Bro Brewery in Fountain Hills, Arizona.',
+    url: `${SITE_INFO.url}/products`,
+    images: [
+      {
+        url: '/yb_first_beer.webp',
+        width: 756,
+        height: 1008,
+        alt: 'Yo Bro Brewery Batch #1 Desert Amber ale',
+      },
+    ],
+  },
+};
 
-export default function Products() {
-  return <ParallaxScroll images={images} />;
+export default function ProductsPage() {
+  return (
+    <main id="main-content" className="flex-1">
+      <section className="border-b border-charcoal-border bg-charcoal-surface/60 py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-brand-gold">
+            Tap List &amp; Brewhouse &middot; {SITE_INFO.city}
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-cream sm:text-5xl lg:text-6xl">
+            Our Small-Batch Beers
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            Every batch is brewed, measured, and cold-conditioned in small runs.
+            Filter what&apos;s pouring now, inspect our malt and hop bills, and
+            step inside the brewhouse.
+          </p>
+        </div>
+      </section>
+
+      <TapListExperience />
+    </main>
+  );
 }

@@ -1,112 +1,165 @@
 'use client';
-import React, { useState } from 'react';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-
-import logo from './../../app/icon.svg';
-
+import { usePathname } from 'next/navigation';
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { AiOutlineClose } from 'react-icons/ai';
-import { useRouter } from 'next/navigation';
-import { NextRouter } from 'next/router';
-import { usePathname } from 'next/navigation';
+import logo from '@/app/icon.svg';
+import { cn } from '@/utils/cn';
 
-// import Banner from './Banner';
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/products', label: 'Our Beers' },
+  { href: '/about', label: 'About' },
+] as const;
 
 const Navbar: React.FC = () => {
   const [showMobileNav, setShowMobileNav] = useState(false);
-
   const pathname = usePathname();
 
-  return (
-    <header className='fixed top-0 z-10 w-full bg-blue shadow-md'>
-      {/* <Banner /> */}
-      <nav className={` mx-auto mx-auto max-w-screen-2xl px-6 py-3`}>
-        <div
-          className={` flex flex-col items-center justify-between md:flex-row`}
-        >
-          <div className='flex w-full justify-between md:w-fit'>
-            <Link
-              onClick={() => setShowMobileNav(false)}
-              href='/'
-              className='w-fit bg-transparent  '
-            >
-              <Image
-                src={logo}
-                alt='Yo Bro Brewery Logo'
-                height={100}
-                width={100}
-              />
-            </Link>
+  useEffect(() => {
+    setShowMobileNav(false);
+  }, [pathname]);
 
-            <div className='flex items-center md:hidden'>
-              <button
-                onClick={() => setShowMobileNav(!showMobileNav)}
-                className='text-2xl text-red focus:outline-none'
+  useEffect(() => {
+    if (!showMobileNav) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowMobileNav(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showMobileNav]);
+
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-charcoal-border/90 bg-charcoal/85 backdrop-blur-md">
+      <nav
+        aria-label="Primary"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:h-[72px] lg:px-8"
+      >
+        <Link
+          href="/"
+          onClick={() => setShowMobileNav(false)}
+          className="group flex items-center gap-3 rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal"
+        >
+          <Image
+            src={logo}
+            alt="Yo Bro Brewery mark"
+            width={52}
+            height={36}
+            priority
+            className="h-9 w-auto transition-transform duration-200 group-hover:scale-[1.03]"
+          />
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-lg font-bold uppercase tracking-[0.08em] text-cream transition-colors group-hover:text-brand-gold">
+              Yo Bro Brewery
+            </span>
+            <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+              Fountain Hills, AZ
+            </span>
+          </div>
+        </Link>
+
+        <div className="hidden items-center gap-8 md:flex">
+          <ul className="flex items-center gap-7">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'relative py-2 text-sm font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal rounded-sm',
+                      isActive
+                        ? 'text-cream after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-brand-red'
+                        : 'text-muted hover:text-cream'
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <Link
+            href="/#updates"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-md bg-brand-red-deep px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal"
+          >
+            Release Updates
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowMobileNav((open) => !open)}
+          aria-expanded={showMobileNav}
+          aria-controls="mobile-navigation"
+          aria-label={
+            showMobileNav ? 'Close navigation menu' : 'Open navigation menu'
+          }
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-charcoal-border bg-charcoal-surface text-xl text-cream transition-colors hover:border-brand-gold/60 hover:text-brand-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal md:hidden"
+        >
+          {showMobileNav ? (
+            <AiOutlineClose aria-hidden="true" />
+          ) : (
+            <GiHamburgerMenu aria-hidden="true" />
+          )}
+        </button>
+      </nav>
+
+      {showMobileNav && (
+        <div
+          id="mobile-navigation"
+          className="border-t border-charcoal-border bg-charcoal-surface/95 backdrop-blur-md md:hidden"
+        >
+          <div className="mx-auto max-w-7xl space-y-2 px-4 py-4 sm:px-6">
+            <ul className="space-y-1">
+              {NAV_LINKS.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setShowMobileNav(false)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'flex min-h-[44px] items-center justify-between rounded-md px-3 py-2.5 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                        isActive
+                          ? 'bg-charcoal-elevated text-cream border-l-2 border-brand-red'
+                          : 'text-muted hover:bg-charcoal-elevated/70 hover:text-cream'
+                      )}
+                    >
+                      <span>{link.label}</span>
+                      {isActive && (
+                        <span className="text-xs font-semibold uppercase tracking-wider text-brand-gold">
+                          Current
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="pt-2 border-t border-charcoal-border">
+              <Link
+                href="/#updates"
+                onClick={() => setShowMobileNav(false)}
+                className="flex min-h-[44px] w-full items-center justify-center rounded-md bg-brand-red-deep px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
-                {!showMobileNav ? <GiHamburgerMenu /> : <AiOutlineClose />}
-                <div className='sr-only'>
-                  {showMobileNav
-                    ? 'Close Mobile Navigation'
-                    : 'Open Mobile Navigation'}
-                </div>
-              </button>
+                Get Release Updates
+              </Link>
             </div>
           </div>
-
-          <div
-            className={`duration-10s00 w-full justify-between space-y-1	transition-all ease-in-out	 md:flex md:h-fit md:space-y-0 `}
-          >
-            <ul
-              className={`${
-                showMobileNav ? 'flex' : 'hidden md:flex'
-              } m-6 flex-col items-center space-y-6 md:flex-row md:space-x-4 md:space-y-0`}
-            >
-              <li
-                className={`text-xl text-white hover:text-red md:relative md:ml-[.25rem] md:mr-[.25rem] md:inline-block md:p-0  md:after:absolute md:after:bottom-0 md:after:left-0 md:after:h-[2px] md:after:w-full md:after:origin-bottom-right md:after:scale-x-0 md:after:border-red md:after:transition-transform  md:after:duration-[250ms] md:after:ease-out md:hover:after:origin-bottom-left md:hover:after:scale-x-100 md:hover:after:border-b-2 md:hover:after:border-solid ${
-                  // styles for underlining the current page's tab
-                  pathname === '/' &&
-                  'md:after:origin-bottom-left md:after:scale-x-100 md:after:border-b-2 md:after:border-solid'
-                }`}
-              >
-                <Link href='/' onClick={() => setShowMobileNav(!showMobileNav)}>
-                  Home
-                </Link>
-              </li>
-
-              <li
-                className={`text-xl text-white hover:text-red md:relative md:ml-[.25rem] md:mr-[.25rem] md:inline-block md:p-0  md:after:absolute md:after:bottom-0 md:after:left-0 md:after:h-[2px] md:after:w-full md:after:origin-bottom-right md:after:scale-x-0 md:after:border-red md:after:transition-transform  md:after:duration-[250ms] md:after:ease-out md:hover:after:origin-bottom-left md:hover:after:scale-x-100 md:hover:after:border-b-2 md:hover:after:border-solid ${
-                  // styles for underlining the current page's tab
-                  pathname === '/about' &&
-                  'md:after:origin-bottom-left md:after:scale-x-100 md:after:border-b-2 md:after:border-solid'
-                }`}
-              >
-                <Link
-                  href='/about'
-                  onClick={() => setShowMobileNav(!showMobileNav)}
-                >
-                  About
-                </Link>
-              </li>
-
-              <li
-                className={`text-xl text-white hover:text-red md:relative md:ml-[.25rem] md:mr-[.25rem] md:inline-block md:p-0  md:after:absolute md:after:bottom-0 md:after:left-0 md:after:h-[2px] md:after:w-full md:after:origin-bottom-right md:after:scale-x-0 md:after:border-red md:after:transition-transform  md:after:duration-[250ms] md:after:ease-out md:hover:after:origin-bottom-left md:hover:after:scale-x-100 md:hover:after:border-b-2 md:hover:after:border-solid ${
-                  // styles for underlining the current page's tab
-                  pathname === '/products' &&
-                  'md:after:origin-bottom-left md:after:scale-x-100 md:after:border-b-2 md:after:border-solid'
-                }`}
-              >
-                <Link
-                  href='/products'
-                  onClick={() => setShowMobileNav(!showMobileNav)}
-                >
-                  Products
-                </Link>
-              </li>
-            </ul>
-          </div>
         </div>
-      </nav>
+      )}
     </header>
   );
 };
