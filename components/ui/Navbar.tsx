@@ -16,19 +16,16 @@ const NAV_LINKS = [
 ] as const;
 
 const Navbar: React.FC = () => {
-  const [showMobileNav, setShowMobileNav] = useState(false);
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
   const pathname = usePathname();
-
-  useEffect(() => {
-    setShowMobileNav(false);
-  }, [pathname]);
+  const showMobileNav = openPathname === pathname;
 
   useEffect(() => {
     if (!showMobileNav) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setShowMobileNav(false);
+        setOpenPathname(null);
       }
     };
 
@@ -44,7 +41,7 @@ const Navbar: React.FC = () => {
       >
         <Link
           href="/"
-          onClick={() => setShowMobileNav(false)}
+          onClick={() => setOpenPathname(null)}
           className="group flex items-center gap-3 rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal"
         >
           <Image
@@ -98,7 +95,9 @@ const Navbar: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setShowMobileNav((open) => !open)}
+          onClick={() =>
+            setOpenPathname((current) => (current === pathname ? null : pathname))
+          }
           aria-expanded={showMobileNav}
           aria-controls="mobile-navigation"
           aria-label={
@@ -127,7 +126,7 @@ const Navbar: React.FC = () => {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      onClick={() => setShowMobileNav(false)}
+                      onClick={() => setOpenPathname(null)}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
                         'flex min-h-[44px] items-center justify-between rounded-md px-3 py-2.5 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
@@ -151,7 +150,7 @@ const Navbar: React.FC = () => {
             <div className="pt-2 border-t border-charcoal-border">
               <Link
                 href="/#updates"
-                onClick={() => setShowMobileNav(false)}
+                onClick={() => setOpenPathname(null)}
                 className="flex min-h-[44px] w-full items-center justify-center rounded-md bg-brand-red-deep px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 Get Release Updates

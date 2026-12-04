@@ -1,6 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -20,10 +26,40 @@ import { cn } from '@/utils/cn';
 
 type StatusFilter = 'All' | BeerStatus;
 
+function subscribeToPopState(callback: () => void) {
+  window.addEventListener('popstate', callback);
+  return () => window.removeEventListener('popstate', callback);
+}
+
+function getBeerQuerySnapshot() {
+  return new URLSearchParams(window.location.search).get('beer');
+}
+
+function getBeerQueryServerSnapshot() {
+  return null;
+}
+
 export function TapListExperience() {
   const [activeFilter, setActiveFilter] = useState<StatusFilter>('All');
-  const [selectedBeer, setSelectedBeer] = useState<Beer | null>(null);
+  const [manualSelectedBeer, setManualSelectedBeer] = useState<Beer | null>(
+    null
+  );
+  const [dismissedQueryBeerId, setDismissedQueryBeerId] = useState<
+    string | null
+  >(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const queryBeerId = useSyncExternalStore(
+    subscribeToPopState,
+    getBeerQuerySnapshot,
+    getBeerQueryServerSnapshot
+  );
+
+  const selectedBeer =
+    manualSelectedBeer ??
+    (queryBeerId && queryBeerId !== dismissedQueryBeerId
+      ? (BEERS.find((item) => item.id === queryBeerId) ?? null)
+      : null);
 
   const beerModalCloseRef = useRef<HTMLButtonElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
@@ -39,32 +75,24 @@ export function TapListExperience() {
       ? BEERS.length
       : BEERS.filter((beer) => beer.status === filter).length;
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const beerId = params.get('beer');
-    if (beerId) {
-      const match = BEERS.find((item) => item.id === beerId);
-      if (match) {
-        setSelectedBeer(match);
-      }
-    }
-  }, []);
-
   const openBeerModal = (
     beer: Beer,
     triggerElement?: HTMLElement | null
   ) => {
     lastFocusedRef.current =
       triggerElement ?? (document.activeElement as HTMLElement | null);
-    setSelectedBeer(beer);
+    setManualSelectedBeer(beer);
   };
 
-  const closeBeerModal = () => {
-    setSelectedBeer(null);
+  const closeBeerModal = useCallback(() => {
+    setManualSelectedBeer(null);
+    if (queryBeerId) {
+      setDismissedQueryBeerId(queryBeerId);
+    }
     requestAnimationFrame(() => {
       lastFocusedRef.current?.focus();
     });
-  };
+  }, [queryBeerId]);
 
   const openLightbox = (
     index: number,
@@ -75,12 +103,12 @@ export function TapListExperience() {
     setLightboxIndex(index);
   };
 
-  const closeLightbox = () => {
+  const closeLightbox = useCallback(() => {
     setLightboxIndex(null);
     requestAnimationFrame(() => {
       lastFocusedRef.current?.focus();
     });
-  };
+  }, []);
 
   useEffect(() => {
     if (!selectedBeer && lightboxIndex === null) return;
@@ -126,7 +154,7 @@ export function TapListExperience() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedBeer, lightboxIndex]);
+  }, [selectedBeer, lightboxIndex, closeBeerModal, closeLightbox]);
 
   const activePhoto =
     lightboxIndex !== null ? GALLERY_PHOTOS[lightboxIndex] : null;

@@ -4,10 +4,12 @@ Official website for **Yo Bro Brewery**, an independent small-batch craft brewer
 
 ## Tech Stack
 
-- **Framework:** [Next.js 14](https://nextjs.org/) (App Router)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/) with semantic craft-brewery design tokens
+- **Runtime:** Node.js 24 LTS (pinned via `.nvmrc` and `package.json` `engines.node`)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router) & [React 19](https://react.dev/)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/) with CSS-first `@theme inline` craft-brewery design tokens
 - **Typography:** `Oswald` (display) & `Plus Jakarta Sans` (body) via `next/font/google`
 - **Motion:** [Framer Motion](https://www.framer.com/motion/) wrapped in `<MotionConfig reducedMotion="user">`
+- **Linting:** ESLint 9 Flat Config (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` & `eslint-config-next/typescript`
 - **Images:** Optimized local `.webp` brewery photography served with Next.js Image Optimization (`AVIF` / `WebP`)
 
 ## Project Structure
@@ -19,7 +21,7 @@ app/
   products/page.tsx   # Small-batch tap list & brewhouse gallery
   about/page.tsx      # Founding brewers (Server Component)
   not-found.tsx       # Custom 404 page
-  globals.css         # Base theme & craft surface utilities
+  globals.css         # Tailwind CSS v4 @theme tokens & craft surface utilities
   icon.svg            # Yo Bro Brewery brand mark
 components/
   home/
@@ -39,7 +41,7 @@ public/               # Optimized .webp brewery & founder photography
 
 ## Local Development
 
-Install dependencies and run the development server:
+Ensure you are running **Node.js 24+** (`nvm use`), then install dependencies and start the development server:
 
 ```bash
 npm install
